@@ -1,0 +1,7 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.gradio/
+# full-size PyTorch model (268 MB): rebuilt by build/build_assets.py, the app uses the ONNX copy
+assets/question-type/

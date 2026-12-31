@@ -1,0 +1,1 @@
+{"labels": ["Abbreviation", "Explain / describe", "Thing / term", "Who (person or group)", "Where (place)", "Number / date / amount"], "trec_test_accuracy": 0.968, "test_questions": 500, "train_questions": 5452, "epochs": 3}

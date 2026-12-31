@@ -1,0 +1,11 @@
+*.ipynb
+*.pdf
+*.docx
+.git/
+app/.venv/
+app/.env
+app/__pycache__/
+app/**/__pycache__/
+app/.gradio/
+app/build/
+app/assets/question-type/
