@@ -263,9 +263,14 @@ HOW = f"""
 theme = gr.themes.Soft(primary_hue="indigo", secondary_hue="violet", neutral_hue="slate",
                        font=[gr.themes.GoogleFont("Inter"), "system-ui", "sans-serif"])
 GR6 = int(gr.__version__.split(".")[0]) >= 6          # Gradio 6 moved theme and css from Blocks() to launch()
-# Always use the light look: the cards are designed for it.
-LIGHT = ("<script>const u = new URL(window.location); if (u.searchParams.get('__theme') !== 'light') "
-         "{ u.searchParams.set('__theme', 'light'); window.location.replace(u); }</script>")
+# Always use the light look (the cards are designed for it), without reloading the page.
+LIGHT = """<script>(function () {
+  const light = () => [document.documentElement, document.body].forEach(el => {
+    if (el && el.classList.contains("dark")) el.classList.remove("dark");   // only when needed, or it loops
+  });
+  new MutationObserver(light).observe(document.documentElement, {attributes: true, subtree: true, attributeFilter: ["class"]});
+  light();
+})();</script>"""
 style = dict(theme=theme, css=CSS, head=LIGHT)
 
 with gr.Blocks(title="LastNighter: AI study buddy", **({} if GR6 else style)) as demo:
