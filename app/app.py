@@ -138,13 +138,18 @@ def load(file: UploadFile | None = File(None), text: str = Form("")):
         SESSIONS[sid] = (notes, time.time())
     ov = notes.overview()
     return {"session": sid, "words": ov["words"], "sentences": ov["sentences"], "sections": ov["sections"] or 1,
-            "terms": ov["terms"], "seconds": round(notes.load_seconds, 2), "trimmed": trimmed, "text": raw}
+            "chunks": ov["parts"], "noun_phrases": notes.noun_phrases,
+            "terms": [{"term": t, "score": sc} for t, sc in notes.terms[:14]], "term_count": len(notes.terms),
+            "topics": notes.topics(), "facts": notes.facts,
+            "abbreviations": notes.abbreviations, "definitions": notes.definitions,
+            "seconds": round(notes.load_seconds, 2), "trimmed": trimmed, "text": raw}
 
 
 class Req(BaseModel):
     session: str
     n: int = 8
     question: str = ""
+    history: list[dict] = []
 
 
 @app.post("/api/summary")
@@ -166,22 +171,24 @@ def flashcards(r: Req):
 @app.post("/api/quiz")
 def quiz(r: Req):
     t0 = time.time()
-    items, stats = _run(_notes(r.session).quiz, max(4, min(int(r.n), 12)))
+    n = max(4, min(int(r.n), 12))               # the total the student asked for: n - 2 multiple choice + 2 fill-in-the-blanks
+    items, stats = _run(_notes(r.session).quiz, n - 2)
     if not items:
         raise HTTPException(500, "I couldn't write good questions from these notes. Try again, or use longer notes.")
+    notes = _notes(r.session)
+    for it in items:
+        it["topic"] = notes.topic_of(it.get("explanation") or "")
     return {"items": items, "stats": stats, "seconds": round(time.time() - t0, 1)}
 
 
-@app.post("/api/ask")
-def ask(r: Req):
-    q = r.question.strip()[:400]
+@app.post("/api/chat")
+def chat(r: Req):
+    q = r.question.strip()[:500]
     if not q:
-        raise HTTPException(400, "Type a question first.")
+        raise HTTPException(400, "Type a message first.")
     t0 = time.time()
-    res = _run(_notes(r.session).ask, q)
-    return {"fixed": res["fixed"], "changed": res["fixed"].lower() != q.lower(), "answer": res["answer"],
-            "sources": [{"text": s, "score": round(sc, 2)} for s, sc in res["sources"]],
-            "seconds": round(time.time() - t0, 1)}
+    res = _run(_notes(r.session).chat, q, r.history[-8:])
+    return {**res, "changed": res["fixed"].lower() != q.lower(), "seconds": round(time.time() - t0, 1)}
 
 
 class Grade(BaseModel):

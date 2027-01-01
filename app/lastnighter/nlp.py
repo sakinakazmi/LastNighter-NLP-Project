@@ -225,8 +225,14 @@ def edit_distance(a, b):
     return d[-1][-1]
 
 
+CHAT_WORDS = ("quiz", "quizzes", "flashcard", "flashcards", "summarise", "summarize", "summary", "simpler", "simply",
+              "explain", "mnemonic", "recap", "revise", "revision", "exam", "eli5", "hi", "hello", "thanks", "ok", "okay")
+
+
 def build_spellchecker(extra_text=""):
     freq = BACKGROUND_FREQ.copy()
+    for w in CHAT_WORDS:
+        freq[w] += 50                     # everyday words students type to a study chatbot are never "typos"
     notes_words = {w for w in re.findall(r"[a-z]+", extra_text.lower()) if len(w) >= 6 and w not in STOP}
     for w in re.findall(r"[a-z]+", extra_text.lower()):
         freq[w] += 5                      # words from the student's own notes count extra

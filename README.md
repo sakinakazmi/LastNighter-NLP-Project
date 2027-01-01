@@ -15,8 +15,11 @@ The [`app/`](app/) folder is a deployable version of the notebook's web app. It 
 - **Fast:** each feature makes one or two AI calls to an open-source LLM on Groq's free API, instead of running a model locally.
 - **Small:** MiniLM and our fine-tuned DistilBERT (96.8% on the TREC test set) are exported to int8 ONNX, so the app needs no PyTorch and uses under 400 MB of memory.
 - **Checked:** every AI-written quiz question passes rule filters, a round-trip answer check and near-duplicate removal before a student sees it.
-- **Hand-made front end:** a small FastAPI server and a custom HTML, CSS and JavaScript page, with flip flashcards, a scored quiz and a chat for questions. It works on phones too.
-- **Extras:** one-click example notes, flashcards you can download for Anki or Quizlet, and a "How it works" tab.
+- **Tonight's plan:** after you add your notes the app gives you four steps with time estimates (skim the summary, memorise the flashcards, test yourself, fix your weak spots) and ticks them off as you go. After a quiz it shows your accuracy by topic, so you know what to revise.
+- **Ask your notes:** a chatbot you can open from any page. It remembers the conversation, cites the exact sentences it used, suggests follow-up questions, can quiz you, and says so when your notes don't cover something.
+- **Shows its work:** a "How it works" page with live numbers for your notes (including how many AI-written questions were thrown away) and our experiment charts.
+- **Hand-made front end:** a small FastAPI server and a custom HTML, CSS and JavaScript page, no framework. It works on phones too.
+- **Extras:** one-click example notes and flashcards you can download for Anki or Quizlet.
 
 See [`app/README.md`](app/README.md) to run it yourself. The [`Dockerfile`](Dockerfile) builds the app for any container host.
 
