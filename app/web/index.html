@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LastNighter · Your AI study buddy for the night before the exam</title>
+<meta name="description" content="Upload your notes and get a revision summary, flip flashcards, a checked practice quiz and answers to your questions, all from your own notes.">
+<meta name="theme-color" content="#0b1026">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1026'/%3E%3Cpath d='M20.5 7.5a9 9 0 1 0 4 14.6A7.5 7.5 0 0 1 20.5 7.5z' fill='%23f5c46b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/web/app.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="LastNighter home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1a2150"/><path d="M20.5 7.5a9 9 0 1 0 4 14.6A7.5 7.5 0 0 1 20.5 7.5z" fill="#f5c46b"/></svg>
+      LastNighter
+    </a>
+    <nav class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="https://github.com/sakinakazmi/LastNighter-NLP-Project" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.9 18.3 5.2 18.3 5.2c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============================================================ start: load notes -->
+<section class="hero" id="start">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <p class="eyebrow"><span class="dot"></span> NLP project · COMSATS University Islamabad</p>
+    <h1>The night before the exam, <em>sorted.</em></h1>
+    <p class="lede">Give LastNighter your notes. In seconds you get a revision summary, flip flashcards, a practice quiz
+      where every question is checked, and answers to your questions, all taken from your own notes.</p>
+
+    <div class="loader card" id="loader">
+      <div class="seg" role="tablist" aria-label="How to add notes">
+        <button class="seg-btn active" data-src="file" role="tab" aria-selected="true">Upload a file</button>
+        <button class="seg-btn" data-src="text" role="tab" aria-selected="false">Paste text</button>
+      </div>
+
+      <label class="drop" id="drop" data-pane="file">
+        <input type="file" id="file" accept=".pdf,.docx,.txt,.md" hidden>
+        <span class="drop-ico"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+        <span class="drop-main" id="drop-main"><b>Choose a file</b> or drag it here</span>
+        <span class="drop-sub">PDF, Word, text or Markdown, up to 15 MB</span>
+      </label>
+
+      <textarea id="text" data-pane="text" hidden placeholder="Paste your notes here. Headings like “# Topic” help LastNighter group the summary."></textarea>
+
+      <div class="loader-foot">
+        <div class="examples">
+          <span>Or try:</span>
+          <button class="chip" data-example="heart">🫀 The human heart</button>
+          <button class="chip" data-example="photosynthesis">🌿 Photosynthesis</button>
+        </div>
+        <button class="btn primary lg" id="go">
+          <span>Analyse my notes</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+      </div>
+      <p class="form-msg" id="load-msg" role="alert" hidden></p>
+    </div>
+
+    <ul class="stack" aria-label="What it uses">
+      <li>spaCy NER</li><li>Fine-tuned DistilBERT</li><li>MiniLM retrieval (RAG)</li><li>Open-source LLM on Groq</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ workspace -->
+<section class="workspace" id="workspace" hidden>
+  <div class="wrap ws-in">
+    <aside class="side">
+      <div class="card side-card">
+        <div class="side-head">
+          <span class="side-ico"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+          <div><div class="side-label">Your notes</div><div class="side-title" id="notes-title">Notes</div></div>
+        </div>
+        <div class="stats">
+          <div><b id="st-words">0</b><span>words</span></div>
+          <div><b id="st-sections">0</b><span>sections</span></div>
+          <div><b id="st-terms">0</b><span>key terms</span></div>
+        </div>
+        <div class="terms-head">Key terms <span class="hint" title="spaCy noun phrases, ranked by how rare they are in everyday text (IDF)">ⓘ</span></div>
+        <div class="terms" id="terms"></div>
+        <p class="side-note" id="trim-note" hidden>Your notes are long, so LastNighter uses the first 12,000 words.</p>
+        <button class="btn ghost full" id="change">Use different notes</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <nav class="tabs" role="tablist" aria-label="Study tools">
+        <button class="tab active" data-tab="summary" role="tab"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Summary</button>
+        <button class="tab" data-tab="cards" role="tab"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/></svg>Flashcards</button>
+        <button class="tab" data-tab="quiz" role="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 17.5h.01"/></svg>Quiz</button>
+        <button class="tab" data-tab="ask" role="tab"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask your notes</button>
+      </nav>
+
+      <div class="panel" id="p-summary" aria-live="polite"></div>
+      <div class="panel" id="p-cards" hidden aria-live="polite"></div>
+      <div class="panel" id="p-quiz" hidden aria-live="polite"></div>
+      <div class="panel" id="p-ask" hidden>
+        <div class="chat" id="chat"></div>
+        <div class="suggest" id="suggest"></div>
+        <form class="ask-bar" id="ask-form" autocomplete="off">
+          <input id="ask-in" maxlength="400" placeholder="Ask anything about your notes, e.g. What does the left ventricle do?">
+          <button class="btn primary icon" aria-label="Ask"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        </form>
+        <p class="fine">Spelling is fixed automatically. If your notes don't cover a question, LastNighter says so instead of guessing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ how it works -->
+<section class="how" id="how">
+  <div class="wrap">
+    <p class="kicker">How it works</p>
+    <h2>Classic NLP, fine-tuned models and an LLM, each doing the job it's best at.</h2>
+
+    <div class="metrics">
+      <div class="metric"><b id="m-acc">96.8%</b><span>question-type accuracy from the DistilBERT we fine-tuned on TREC</span></div>
+      <div class="metric"><b>4.8 → 64.3</b><span>answer F1 on SQuAD once retrieval (RAG) feeds the model the right text</span></div>
+      <div class="metric"><b>84%</b><span>of questions get the right paragraph in MiniLM's top 3</span></div>
+    </div>
+
+    <ol class="steps">
+      <li><span class="n">1</span><h3>Read</h3><p>pypdf and python-docx pull the text out. Regex repairs broken PDF lines and finds the headings.</p></li>
+      <li><span class="n">2</span><h3>Understand</h3><p>spaCy finds noun phrases and named entities, ranked by IDF from 18,000+ Wikipedia paragraphs. MiniLM embeds every sentence.</p></li>
+      <li><span class="n">3</span><h3>Write</h3><p>An open-source LLM (GPT-OSS on Groq) writes the summary, flashcards and quiz, using only your notes.</p></li>
+      <li><span class="n">4</span><h3>Check</h3><p>Each question passes rule filters, a round-trip answer check and near-duplicate removal. DistilBERT labels its type.</p></li>
+    </ol>
+
+    <div class="figs">
+      <figure class="card"><img src="/static/pipeline.png" alt="LastNighter pipeline diagram" loading="lazy"><figcaption>The full pipeline from the project report</figcaption></figure>
+      <figure class="card"><img src="/static/results.png" alt="Experiment results dashboard" loading="lazy"><figcaption>Results from our experiments</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>Built by <b>Sakina Abbas</b>, Ayesha Mansoor and Naqiya Ali · NLP (AIC365), COMSATS University Islamabad</span>
+    <a href="https://github.com/sakinakazmi/LastNighter-NLP-Project" target="_blank" rel="noopener">Notebook, report and code on GitHub →</a>
+  </div>
+</footer>
+
+<div class="toasts" id="toasts" aria-live="assertive"></div>
+<script src="/web/app.js" defer></script>
+</body>
+</html>

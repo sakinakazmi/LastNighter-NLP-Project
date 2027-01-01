@@ -13,8 +13,9 @@ LastNighter reads your study notes and turns them into a summary, flashcards, a 
 The [`app/`](app/) folder is a deployable version of the notebook's web app. It runs on a small free CPU server:
 
 - **Fast:** each feature makes one or two AI calls to an open-source LLM on Groq's free API, instead of running a model locally.
-- **Small:** MiniLM and our fine-tuned DistilBERT (96.8% on the TREC test set) are exported to int8 ONNX, so the app needs no PyTorch and uses about 430 MB of memory.
+- **Small:** MiniLM and our fine-tuned DistilBERT (96.8% on the TREC test set) are exported to int8 ONNX, so the app needs no PyTorch and uses under 400 MB of memory.
 - **Checked:** every AI-written quiz question passes rule filters, a round-trip answer check and near-duplicate removal before a student sees it.
+- **Hand-made front end:** a small FastAPI server and a custom HTML, CSS and JavaScript page, with flip flashcards, a scored quiz and a chat for questions. It works on phones too.
 - **Extras:** one-click example notes, flashcards you can download for Anki or Quizlet, and a "How it works" tab.
 
 See [`app/README.md`](app/README.md) to run it yourself. The [`Dockerfile`](Dockerfile) builds the app for any container host.
